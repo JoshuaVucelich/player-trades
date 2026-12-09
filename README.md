@@ -1,6 +1,6 @@
 # Player Trades
 
-Server-side Fabric mod for player-to-player item trades on a Minecraft Java **26.3** dedicated server. Java players and Bedrock players (Geyser/Floodgate) use the same vanilla chest screen. There is no client mod and no custom client UI.
+Server-side Fabric mod for player-to-player item trades on a Minecraft Java **26.4** dedicated server. Java players and Bedrock players (Geyser/Floodgate) use the same vanilla chest screen. There is no client mod and no custom client UI.
 
 Milestones 1 through 4 are implemented. The chest screen can offer inventory stacks, ender chest stacks, and shulker contents. Config lives in `config/player_trades.json` (see `config/player_trades.example.json`). Finished trades are appended to `config/player_trades/trades.jsonl`. Operators with permission level 2 can run `/trade log`, `/trade admin cancel`, and `/trade admin reload`. When Discord is enabled, offers are posted to a channel and negotiation chat is copied into a thread. Items still move only in game, and only while both players are online. See [docs/MILESTONES.md](docs/MILESTONES.md) and [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -17,11 +17,11 @@ Both players select stacks in the chest screen, then press Ready. Escrowed items
 ## Requirements
 
 - Java 25 (compile and run)
-- Minecraft 26.3
-- Fabric Loader 0.19.5
-- Fabric API 0.162.0+26.3
-- Fabric Loom 1.18.3
-- Gradle 9.7.1 (via the wrapper)
+- Minecraft 26.4
+- Fabric Loader 0.20.1
+- Fabric API 0.169.3+26.4
+- Fabric Loom 1.19.7
+- Gradle 9.8.0 (via the wrapper)
 
 Geyser and Floodgate are not compile dependencies. Bedrock players are ordinary server players.
 
@@ -35,7 +35,7 @@ The mod jar is written to `build/libs/player_trades-0.1.0.jar`.
 
 ## Install
 
-1. Run a Minecraft 26.3 dedicated server with Fabric Loader 0.19.5.
+1. Run a Minecraft 26.4 dedicated server with Fabric Loader 0.20.1.
 2. Put Fabric API and `player_trades-0.1.0.jar` in the server `mods` folder.
 3. Do not install this jar on clients. `fabric.mod.json` sets `"environment": "server"`, so a client will ignore it.
 
