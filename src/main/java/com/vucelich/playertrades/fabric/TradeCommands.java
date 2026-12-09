@@ -1,11 +1,12 @@
 package com.vucelich.playertrades.fabric;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.vucelich.playertrades.perm.PermissionChecker;
 
-import net.minecraft.commands.CommandSourceStack;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,46 +18,53 @@ public final class TradeCommands {
 				.executes(context -> withPlayer(context.getSource(), (runtime, player) -> runtime.reopen(player)))
 				.then(Commands.literal("offer")
 						.executes(context -> withPlayer(context.getSource(), (runtime, player) -> runtime.postOffer(player, "")))
-						.then(Commands.argument("text", StringArgumentType.greedyString())
+						.then(Commands.argument("text", StringArgument.greedyString())
 								.executes(context -> withPlayer(context.getSource(), (runtime, player) ->
-										runtime.postOffer(player, StringArgumentType.getString(context, "text"))))))
+										runtime.postOffer(player, StringArgument.getString(context, "text"))))))
 				.then(Commands.literal("accept")
-						.then(Commands.argument("player", StringArgumentType.string())
+						.then(Commands.argument("player", StringArgument.string())
 								.executes(context -> withPlayer(context.getSource(), (runtime, player) ->
-										runtime.accept(player, StringArgumentType.getString(context, "player"))))))
+										runtime.accept(player, StringArgument.getString(context, "player"))))))
 				.then(Commands.literal("cancel")
 						.executes(context -> withPlayer(context.getSource(), (runtime, player) -> runtime.cancel(player))))
 				.then(Commands.literal("log")
-						.requires(source -> allowed(source, PermissionChecker.ADMIN_LOG))
+						.requires(allowed(PermissionChecker.ADMIN_LOG))
 						.executes(context -> withPlayer(context.getSource(), (runtime, player) -> say(player, runtime.logPage(null, 1))))
 						.then(Commands.literal("show")
-								.then(Commands.argument("id", StringArgumentType.string())
+								.then(Commands.argument("id", StringArgument.string())
 										.executes(context -> withPlayer(context.getSource(), (runtime, player) ->
-												say(player, runtime.logShow(StringArgumentType.getString(context, "id")))))))
-						.then(Commands.argument("selector", StringArgumentType.string())
+												say(player, runtime.logShow(StringArgument.getString(context, "id")))))))
+						.then(Commands.argument("selector", StringArgument.string())
 								.executes(context -> withPlayer(context.getSource(), (runtime, player) ->
-										say(player, page(runtime, StringArgumentType.getString(context, "selector"), 1))))
-								.then(Commands.argument("page", IntegerArgumentType.integer(1))
+										say(player, page(runtime, StringArgument.getString(context, "selector"), 1))))
+								.then(Commands.argument("page", IntegerArgument.integer(1))
 										.executes(context -> withPlayer(context.getSource(), (runtime, player) ->
-												say(player, page(runtime, StringArgumentType.getString(context, "selector"), IntegerArgumentType.getInteger(context, "page"))))))))
+												say(player, page(runtime, StringArgument.getString(context, "selector"), IntegerArgument.getInteger(context, "page"))))))))
 				.then(Commands.literal("admin")
 						.then(Commands.literal("cancel")
-								.requires(source -> allowed(source, PermissionChecker.ADMIN_CANCEL))
-								.then(Commands.argument("player", StringArgumentType.string())
+								.requires(allowed(PermissionChecker.ADMIN_CANCEL))
+								.then(Commands.argument("player", StringArgument.string())
 										.executes(context -> withPlayer(context.getSource(), (runtime, player) ->
-												runtime.adminCancel(player, StringArgumentType.getString(context, "player"))))))
+												runtime.adminCancel(player, StringArgument.getString(context, "player"))))))
 						.then(Commands.literal("reload")
-								.requires(source -> allowed(source, PermissionChecker.ADMIN_RELOAD))
+								.requires(allowed(PermissionChecker.ADMIN_RELOAD))
 								.executes(context -> withPlayer(context.getSource(), (runtime, player) -> {
 									runtimeTell(player, runtime.reload());
 									return 1;
 								})))));
 	}
 
-	private static boolean allowed(CommandSourceStack source, String node) {
-		TradeRuntime runtime = TradeEvents.runtime();
-		ServerPlayer player = source.getPlayer();
-		return runtime != null && player != null && runtime.permits(player, node);
+	/**
+	 * Minecraft 26.4 only accepts its own permission checks in {@code requires}, so the custom node check goes through
+	 * Fabric API's permission predicate. The {@code false} fallback hides the command wherever the check cannot run.
+	 */
+	private static java.util.function.Predicate<net.minecraft.commands.CommandSourceStack> allowed(String node) {
+		return PermissionPredicates.custom(context -> {
+			TradeRuntime runtime = TradeEvents.runtime();
+			return runtime != null
+					&& context.orElse(PermissionContext.ENTITY, null) instanceof ServerPlayer player
+					&& runtime.permits(player, node);
+		}, false);
 	}
 
 	private static java.util.List<String> page(TradeRuntime runtime, String selector, int explicitPage) {
