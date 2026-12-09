@@ -1,6 +1,6 @@
 # Player Trades design
 
-Server-only Fabric mod for Minecraft Java 26.3. Java and Bedrock players (Geyser/Floodgate) share one dedicated server. Every GUI is a vanilla chest menu (`MenuType.GENERIC_9x6`) so Geyser can draw it. No client entrypoint, no custom `MenuType`, no custom screen.
+Server-only Fabric mod for Minecraft Java 26.4. Java and Bedrock players (Geyser/Floodgate) share one dedicated server. Every GUI is a vanilla chest menu (`MenuType.GENERIC_9x6`) so Geyser can draw it. No client entrypoint, no custom `MenuType`, no custom screen.
 
 Minecraft 26.1+ ships unobfuscated. Core code may import `net.minecraft` and stay loader-agnostic. It must not import `net.fabricmc` or a future NeoForge package. Fabric event registration and the dedicated-server entrypoint live in `com.vucelich.playertrades.fabric`.
 
