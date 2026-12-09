@@ -391,6 +391,10 @@ public final class TradeRuntime implements TradeActions {
 	}
 
 	public void replayOnline() {
+		// Minecraft 26.4 creates the player list after SERVER_STARTING. Nobody is online yet, and onJoin covers later joins.
+		if (server.getPlayerList() == null) {
+			return;
+		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			onJoin(player);
 		}
